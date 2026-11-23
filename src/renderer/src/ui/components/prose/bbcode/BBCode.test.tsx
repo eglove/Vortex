@@ -239,6 +239,35 @@ describe("BBCode", () => {
       expect(container.querySelector("iframe")).toBeNull();
     });
 
+    it.each(["[youtube]dQw4w9WgXcQ[/youtube]", "[video] dQw4w9WgXcQ [/video]"])(
+      "shows %s as a video that loads nothing but its thumbnail",
+      (bbcode) => {
+        const { container } = render(<BBCode bbcode={bbcode} />);
+
+        expect(screen.getByTestId("youtube-video")).toBeInTheDocument();
+        expect(container.querySelector("img")).toHaveAttribute(
+          "src",
+          "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+        );
+        expect(container.querySelector("iframe")).toBeNull();
+      },
+    );
+
+    it.each([
+      "[youtube]dQw4w9WgXcQ?autoplay=1[/youtube]",
+      '[youtube]dQw4w9WgXc" onload="alert(1)[/youtube]',
+      "[youtube][b]dQw4w9WgXcQ[/b]x[/youtube]",
+    ])("links %s rather than playing it", (bbcode) => {
+      const { container } = render(<BBCode bbcode={bbcode} />);
+
+      expect(screen.queryByTestId("youtube-video")).toBeNull();
+      expect(container.querySelector("iframe")).toBeNull();
+      expect(screen.getByRole("link")).toHaveAttribute(
+        "href",
+        expect.stringMatching(/^https:\/\/www\.youtube\.com\/watch\?v=/),
+      );
+    });
+
     it("links a twitter handle", () => {
       render(<BBCode bbcode="[twitter]NexusSites[/twitter]" />);
 

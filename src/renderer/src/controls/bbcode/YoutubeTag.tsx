@@ -1,27 +1,38 @@
-import { Tag } from "bbcode-to-react";
 import * as React from "react";
 
-class YoutubeTag extends Tag {
+import {
+  YoutubeVideo,
+  youtubeVideoId,
+  youtubeWatchUrl,
+} from "@/ui/components/prose/youtube_video/YoutubeVideo";
+
+import EmbedLinkTag from "./EmbedLinkTag";
+
+/**
+ * `[youtube]id[/youtube]`, or the site's `[video]`, as a video that plays on click. Anything but a
+ * video id is a link or text, as `EmbedLinkTag` draws it. As HTML, which can't wait for a click, a
+ * video is a link to it.
+ */
+class YoutubeTag extends EmbedLinkTag {
   public toHTML(): string[] {
-    return [
-      `<iframe src="https://www.youtube-nocookie.com/embed/${this.getContent()}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; web-share" title="YouTube video player"/>`,
-    ];
+    const id = youtubeVideoId(this.renderer.strip(this.getContent(true)));
+
+    if (!id) {
+      return [this.getContent()];
+    }
+
+    const href = youtubeWatchUrl(id);
+    return [`<a href="${href}">${href}</a>`];
   }
 
   public toReact() {
-    return (
-      <div className="youtube-embed-container">
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${this.getContent()}`}
-          referrerPolicy="strict-origin-when-cross-origin"
-          allow="encrypted-media; web-share"
-          title="YouTube video player"
-        />
-        <p className="youtube-privacy-notice">
-          Playing this video will store cookies on your device
-        </p>
-      </div>
-    );
+    const id = youtubeVideoId(this.renderer.strip(this.getContent(true)));
+
+    if (!id) {
+      return super.toReact();
+    }
+
+    return <YoutubeVideo videoId={id} />;
   }
 }
 
