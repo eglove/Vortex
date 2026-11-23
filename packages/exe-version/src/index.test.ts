@@ -112,7 +112,7 @@ describeOnWindows("cross-validation with native module", () => {
       __dirname,
       "../../../node_modules/.pnpm/winapi-bindings@https+++cod_133dce9c747207ea117c57c1f8ca67ef/node_modules/winapi-bindings",
     );
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // oxlint-disable-next-line typescript/no-require-imports -- the native module path is only known at runtime
     nativeGetInfo = require(winapiPath).GetFileVersionInfo;
   } catch {
     nativeGetInfo = undefined;
